@@ -1,0 +1,55 @@
+# Mirrors fictional sponsor
+
+`mirrors.jpg` is original artwork generated with the built-in image generation tool,
+then edited with that tool to add the finished lettering. Converted to JPEG for
+bundling in the app. No external advertising SDK, tracking, links, purchases or
+network requests. Copy is also available as accessible HTML in mirrors-ad.html.
+
+Final creative prompt: Preserve the funny mirror photo, man, delighted expression,
+reflection and warm colors. Add a cream header with small SPONSORED BY, enormous
+retro dark-brown serif Mirrors., and the exact tagline Reflect yourself back to
+yourself. Add a cream footer reading Now featuring: you. Use generous margins and
+polished 1970s print-ad styling, no phone frame or raster UI controls.
+
+After a player word is saved, wait 1.6 seconds for score feedback, then show the
+ad. Passes, swaps, CPU plays and failed saves do not trigger it. Navigation resets
+pending ads; polling the same game does not. Close X returns to Games through the
+existing home flow. Computer responses pause while the ad is visible and resume
+when that game is reopened. Native TestFlight layout verification is pending.
+
+Validation: NODE_PATH=<jsdom modules> node tests/mirrors-ad.cjs;
+python3 scripts/verify-current-source.py.
+
+## Roster added for 1.0.53
+
+`clear-spaghetti-sauce.jpg`: approved generated creative with SPONSORED BY,
+Clear Spaghetti Sauce and You can’t see it! Kid eating spaghetti and meatballs
+beside a jar of clear sauce. No intermediate tagline.
+
+`ceiling-carpet.jpg`: approved generated creative with SPONSORED BY, Ceiling
+Carpet and Shut up. You’re stupid. The word You’re is italic, footer one line.
+Professional vacuuming a carpet-covered ceiling in an ordinary living room.
+
+Both created and edited with the built-in image-generation tool; converted to
+JPEG for the app. Random selection excludes the last shown sponsor, remembered
+locally when storage is available. No real ad SDK or tracking.
+
+## Roster added for 1.0.54
+
+soft-sided-coffee-mugs.jpg, nelsons-business-suits.jpg and prescription-windshields.jpg are the final user-approved generated artwork from October 27, converted to JPEG for offline bundling. The mugs footer is Better drink it quick.; Nelson’s feature is Insulated gravy pocket.; Dr. Small’s uses the final driver-centered fisheye with normal exterior car proportions. Earlier creative variants are excluded.
+
+## Neon Green added October 28, 2026
+
+`neon-green.jpg.b64` contains the final user-approved generated artwork: 1980s family and
+living room in neon green, hot pink lampshades, small Sponsored by without top
+pink bars, large Neon Green title, neon yellow From the makers of and orange
+Reflective Orange footer. Converted from the approved PNG to JPEG for offline
+bundling, stored as base64 and decoded by the existing build patch. Included as the seventh sponsor in the existing nonrepeating rotation.
+
+## Approved artwork added for 1.0.55
+
+- `high-cut-jean-shorts.jpg`: High Cut Jean Shorts; Mobility Unmatched. Final lawn creative.
+- `splashless-chili.jpg`: Dalton’s Splashless Chili. No bottom tagline. Three solid chili cylinders: falling, resting on bowl rim, and on the counter.
+- `invest-in-glass.jpg`: Invest in Glass; TURN GOLD INTO GLASS in shiny gold block capitals. No Sponsored By line.
+
+Generated and edited with the built-in image tool, converted from the exact approved PNGs to JPEG for offline bundling. All seven prior sponsors, including Neon Green, are retained. The unapproved disposable-tie draft is excluded.
