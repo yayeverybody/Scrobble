@@ -20,11 +20,14 @@ workflows:
     scripts:
       - name: Prepare Yay Everybody project
         script: |
+          set -e
           unzip -q Scrobble_Mobile_0_1_Capacitor.zip -d scrobble-mobile
           cd scrobble-mobile
-          npm install
-          npm install @capacitor/app @capacitor/share @capacitor/haptics
-          npm install @capacitor/push-notifications@8.0.0
+          # Keep the native plugins on Capacitor 8, matching the bundled
+          # @capacitor/core, @capacitor/ios and @capacitor/cli 8.5.1.
+          # Unversioned installs can pick up incompatible new major releases.
+          npm install --no-audit --no-fund --save-exact @capacitor/app@8.1.2 @capacitor/share@8.0.3 @capacitor/haptics@8.0.2 @capacitor/push-notifications@8.0.0
+          npm ls @capacitor/core @capacitor/ios @capacitor/cli @capacitor/app @capacitor/share @capacitor/haptics @capacitor/push-notifications --depth=0
           python3 -m py_compile ../scripts/patch-ios.py
           python3 ../scripts/patch-ios.py
           python3 ../scripts/patch-no-moves.py
@@ -77,13 +80,22 @@ workflows:
 
           npx cap add ios
           npx cap sync ios
+          python3 ../tests/native-haptics-registration.py
+          python3 ../scripts/ensure-native-haptics.py
           python3 ../scripts/patch-native-push.py
           python3 ../scripts/patch-native-feedback.py
           node ../scripts/verify-native-feedback.cjs ios/App/App
           grep -q 'customClass="CAPBridgeViewController"' ios/App/App/Base.lproj/Main.storyboard || { echo 'ERROR: custom bridge missing'; exit 1; }
           test -f ios/App/App/public/feedback/explosion.wav || { echo 'ERROR: explosion sound missing'; exit 1; }
           test -f ios/App/App/public/feedback/finish.wav || { echo 'ERROR: scoring sounds missing'; exit 1; }
-          grep -q 'PushNotificationsPlugin' ios/App/App/capacitor.config.json || { echo "ERROR: native push plugin missing"; exit 1; }
+          python3 - <<'PYPLUGINS'
+          import json
+          from pathlib import Path
+          classes = json.loads(Path('ios/App/App/capacitor.config.json').read_text())['packageClassList']
+          for name in ('AppPlugin', 'SharePlugin', 'HapticsPlugin', 'PushNotificationsPlugin', 'ScrobbleFeedbackPlugin'):
+              assert classes.count(name) == 1, f'ERROR: native {name} registration missing or duplicated'
+          print('PASS: app, share, haptics, push and custom native plugins registered')
+          PYPLUGINS
 
           grep -q 'scrobble-haptics.js' ios/App/App/public/index.html || { echo "ERROR: haptics adapter not loaded"; exit 1; }
           node ../scripts/verify-haptics.cjs ios/App/App/public/scrobble-haptics.js
@@ -186,7 +198,7 @@ workflows:
           # App Store Connect requires the marketing version to be greater than
           # the previous submitted version; each CI run has a unique build number.
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.70" ios/App/App/Info.plist || \
-            /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 1.0.69" ios/App/App/Info.plist
+            /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 1.0.70" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD_NUMBER}" ios/App/App/Info.plist || \
             /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string ${BUILD_NUMBER}" ios/App/App/Info.plist
 
