@@ -80,3 +80,6 @@ All three are bundled offline and use the existing nonrepeating sponsor rotation
 - `ankle-watches.jpg`: approved close-up artwork with the ankle watch over a charcoal dress sock and the Paris - Milan - Omaha footer.
 - `soy-cacahuate.jpg`: approved peanut milk artwork with green branding, an oatmeal background, and “Drink your peanuts”.
 - `basement-clams.jpg`: approved basement stockpile artwork without a bottom tagline.
+
+
+December 21: `prescription-cheese.jpg` is the final approved portrait artwork with the checkbox “Available in Melty”, converted to JPEG for offline bundling. Sponsor 32.

@@ -35,3 +35,9 @@ November 12 sponsor addition for iOS 1.0.68: the approved Used Books artwork joi
 PestSmart brings the iOS 1.0.68 sponsor rotation to 26.
 
 Ankle Watches, Soy Cacahuate, and Basement Clams join the next iOS build, bringing the sponsor rotation to 29.
+
+
+## December 22 — iOS 1.0.70
+
+Based on iOS 1.0.69 (252), commit 69f67ba. The New Game chooser now stacks Play a Friend and Play the Computer with OR and a back action. Invite a Friend appears before Or play someone you know; one-tap sharing/copying retains the current invitation card as a fallback. Recent opponents still receive the existing secure direct invitation with accept/decline and push handling; all four stackable Weird rules remain available. Prescription Cheese is sponsor 32, bundled offline from the approved portrait art. No older web-site build was merged. The existing two-letter tile endgame database migration was applied and checked on December 22. Device TestFlight QA remains before external submission.
+

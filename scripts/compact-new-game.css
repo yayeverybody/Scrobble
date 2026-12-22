@@ -13,7 +13,7 @@
 }
 #gameModeBox h2{font-size:25px!important;margin:2px 22px 10px!important;line-height:1.1!important}
 #gameModeBox .modeChooser{gap:8px;margin:10px 0!important}
-#gameModeBox .modeChoice{min-height:48px;padding:8px 6px;font-size:11px}
+#gameModeBox .modeChoice{min-height:54px;padding:10px 8px;font-size:clamp(14px,4vw,18px)}
 #gameModeBox .weirdBox{margin:10px 0 12px!important;padding:11px 12px 8px!important}
 #gameModeBox .weirdTitle{font-size:16px!important}
 #gameModeBox .weirdSub{margin:3px 0 7px!important;font-size:11px!important}
@@ -35,3 +35,4 @@
   #gameModeBox .weirdChoice strong{font-size:18px!important}
   #gameModeBox .weirdChoice small{font-size:14px!important}
 }
+

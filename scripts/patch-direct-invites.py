@@ -34,13 +34,14 @@ js=r"""
   recentPanel.id='scrobbleRecentOpponents';
   recentPanel.style.cssText='margin:12px 0;color:#fff';
   const recentHeading=document.createElement('div');
-  recentHeading.textContent='PLAY AGAINST SOMEONE YOU KNOW';
+  recentHeading.textContent='Or play someone you know';
   recentHeading.style.cssText='font-weight:900;margin:8px 0';
   const recentItems=document.createElement('div');
   let sendingDirectInvite=false;
+  let sharingNewInvite=false;
   recentItems.style.cssText='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start';
   recentPanel.append(recentHeading,recentItems);
-  friendModePanel.insertBefore(recentPanel,startFriendGame);
+  friendModePanel.appendChild(recentPanel);
   async function refreshRecentOpponents(){
     if(!user?.id)return;
     recentItems.textContent='Loading previous opponents…';
@@ -74,7 +75,7 @@ js=r"""
           }catch(e){}
         }).catch(()=>{});
         btn.onclick=async()=>{
-          if(sendingDirectInvite)return;
+          if(sendingDirectInvite||sharingNewInvite)return;
           const rules=selectedWeirdRules();
           const mode=rules.length?weirdRuleList(rules).join(', '):'Regular game';
           const opponentName=opponent.display_name||'your opponent';
@@ -107,6 +108,32 @@ js=r"""
       }
     }catch(e){recentItems.textContent='Previous opponents unavailable. You can still share a link.'}
   }
+  // Keep the existing link card as a fallback; one tap launches the native/web
+  // share sheet (or clipboard where supported). Do not save an unsent invitation.
+  async function beginFriendInvite(){
+    if(sharingNewInvite||sendingDirectInvite||!user)return;
+    sharingNewInvite=startFriendGame.disabled=true;
+    try{
+      await createGame();
+      const prepared=pendingNewGame;
+      if(!prepared)return;
+      let copied=false;
+      if(navigator.share){
+        await navigator.share({title:'Play Scrobble with me',text:'Join my Scrobble game:',url:inviteBox.dataset.url});
+      }else if(navigator.clipboard?.writeText){
+        await navigator.clipboard.writeText(inviteBox.dataset.url);
+        copied=true;
+      }else return;
+      if(pendingNewGame!==prepared)return;
+      await persistPendingNewGame();
+      closeInviteBox();
+      alert(copied?'Invite link copied. Send it to your friend.':'Invitation ready. Your game is in Active Games.');
+    }catch(e){
+      // Leaving the link card open lets the player use Copy, Share, or Done.
+      if(e?.name!=='AbortError'&&!/cancel/i.test(String(e?.message||'')))alert('Could not share your invitation. You can try again from the link card.');
+    }finally{sharingNewInvite=startFriendGame.disabled=false}
+  }
+  startFriendGame.onclick=beginFriendInvite;
   playFriendMode.addEventListener('click',()=>refreshRecentOpponents());
   const inbox=document.createElement('section');
   inbox.id='scrobbleDirectInbox';
@@ -148,6 +175,10 @@ js=r"""
   }
 """
 s=s.replace(anchor,js+"\n"+anchor,1)
+# Prevent close/back/mode-switch while the OS share sheet or network save is active.
+for marker in ['  function openGameMode(){','  function closeGameModeScreen(){','  function setGameMode(mode){']:
+    if s.count(marker)!=1:raise SystemExit('Setup flow anchor missing: '+marker)
+    s=s.replace(marker,marker+'\n    if(sharingNewInvite)return;',1)
 refresh="  async function refreshGames(prefetchedGames=null){"
 if s.count(refresh)!=1:raise SystemExit('Refresh games anchor missing')
 s=s.replace(refresh,refresh+"\n    refreshDirectInvites().catch(e=>console.warn('Invite inbox refresh failed',e));",1)
@@ -169,3 +200,4 @@ if s.count(open_game)!=1:raise SystemExit('Open cloud game source changed')
 s=s.replace(open_game,pending_game,1)
 p.write_text(s)
 print('Recent opponents and in-app invitation inbox installed')
+

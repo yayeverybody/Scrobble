@@ -32,12 +32,14 @@ function element(hidden = false) {
     click() { const result=this.onclick?.();for(const handler of listeners.click||[])handler();return result; }
   };
 }
-function setup(fail = false, direct = false, confirm = true, loseRules = false) {
-  const ids = Object.fromEntries(['inviteBox', 'inviteLink', 'gameModeBox', 'closeGameMode', 'playFriendMode', 'playComputerMode', 'friendModePanel', 'computerModePanel', 'startFriendGame', 'sharedWeirdBox', 'gameModeTitle', 'newGameDash', 'closeInvite', 'copyInvite', 'shareInvite'].map(id => [id, element(true)]));
+function setup(fail = false, direct = false, confirm = true, loseRules = false, shareMode = 'cancel-first') {
+  const ids = Object.fromEntries(['inviteBox', 'inviteLink', 'gameModeBox', 'closeGameMode', 'playFriendMode', 'playComputerMode', 'friendModePanel', 'computerModePanel', 'startFriendGame', 'sharedWeirdBox', 'gameModeTitle', 'gameModeChooser', 'backGameMode', 'newGameDash', 'closeInvite', 'copyInvite', 'shareInvite'].map(id => [id, element(true)]));
   const home = element(); home.appendChild(ids.inviteBox);home.appendChild(ids.newGameDash);
+  ids.friendModePanel.appendChild(ids.startFriendGame);
   const input = { value: 'high_roller', checked: false };
   ids.sharedWeirdBox.querySelectorAll = () => [input];
   const calls = { copy: [], share: [], rpc: [], alerts: [], confirmations: [] };
+  let shareCalls=0;
   const ctx = {
     document: { getElementById: id => ids[id], createElement: () => element() },
     inviteBox: ids.inviteBox, inviteLinkEl: ids.inviteLink,
@@ -53,23 +55,31 @@ function setup(fail = false, direct = false, confirm = true, loseRules = false) 
     } },
     navigator: {
       clipboard: { async writeText(url) { calls.copy.push(url); } },
-      async share(data) { calls.share.push(data); }
+      async share(data) { if(shareMode==='cancel-first'&&shareCalls++===0){const e=new Error('Cancelled');e.name='AbortError';throw e} calls.share.push(data); }
     },
     async rpc(name, args) { if(name==='scrobble_recent_opponents')return direct ? [{id:'friend',display_name:'Friend'}] : [];calls.rpc.push({ name, args }); return name === 'list_scrobble_games' ? [] : name === 'get_scrobble_game' ? {weird_rules: loseRules ? [] : ['high_roller']} : { id: 'created' }; },
     refreshGames: async () => {}, createComputerGame: () => {},
     alert: message => calls.alerts.push(message), setTimeout: () => {}
   };
+  if(shareMode==='clipboard')delete ctx.navigator.share;
+  if(shareMode==='unavailable'){delete ctx.navigator.share;delete ctx.navigator.clipboard}
   vm.createContext(ctx);
   vm.runInContext(between('  function inviteURL(', '  function code()') + '\n' + between('  function prepareFriendGame(', '  function askEndGame('), ctx);
   const run = code => vm.runInContext(code, ctx);
-  ids.newGameDash.click(); ids.playFriendMode.click(); input.checked = true;
+  ids.newGameDash.click(); assert(!ids.gameModeChooser.classList.contains('hidden')); assert(ids.backGameMode.classList.contains('hidden')); ids.playFriendMode.click(); assert(ids.gameModeChooser.classList.contains('hidden')); assert(!ids.backGameMode.classList.contains('hidden')); input.checked = true;
   return { ids, input, calls, ctx, run, home };
 }
 (async () => {
   assert(html.includes('#friendModePanel #inviteBox{position:static'));
+  assert(html.includes('#gameModeBox .modeChooser{display:grid;grid-template-columns:1fr;'));
+  assert(html.includes('id="backGameMode"'));
+  assert(html.includes('class="modeChoiceOr">OR</div>'));
   assert(html.includes('<h2>Invite a friend</h2>'));
   assert.equal((html.match(/id="inviteBox"/g) || []).length, 1);
   const s = setup(); await s.ids.startFriendGame.click();
+  assert(s.ids.friendModePanel.children.indexOf(s.ids.startFriendGame)<s.ids.friendModePanel.children.findIndex(x=>x.id==='scrobbleRecentOpponents'));
+  assert.equal(s.ids.friendModePanel.children.find(x=>x.id==='scrobbleRecentOpponents').children[0].textContent,'Or play someone you know');
+  assert.equal(s.calls.rpc.length,0,'Cancelled share does not save a game');
   assert(s.ids.friendModePanel.contains(s.ids.inviteBox));
   assert(!s.ids.gameModeBox.classList.contains('hidden'));
   assert(!s.ids.inviteBox.classList.contains('hidden'));
@@ -90,7 +100,18 @@ function setup(fail = false, direct = false, confirm = true, loseRules = false) 
   const share = setup(); await share.ids.startFriendGame.click(); await share.ids.shareInvite.click();
   assert.equal(share.calls.share[0].url, 'https://yayeverybody.com/?join=TESTINVITE');
   assert.equal(share.calls.rpc.filter(x => x.name === 'create_scrobble_game').length, 1);
+  const auto = setup(false,false,true,false,'success'); await auto.ids.startFriendGame.click();
+  assert.equal(auto.calls.share[0].url,'https://yayeverybody.com/?join=TESTINVITE');
+  assert.equal(auto.calls.rpc.filter(x=>x.name==='create_scrobble_game').length,1);
+  assert(auto.ids.gameModeBox.classList.contains('hidden'));
+  const clipboard = setup(false,false,true,false,'clipboard'); await clipboard.ids.startFriendGame.click();
+  assert.equal(clipboard.calls.copy.length,1); assert.equal(clipboard.calls.rpc.filter(x=>x.name==='create_scrobble_game').length,1);
+  assert(clipboard.ids.gameModeBox.classList.contains('hidden'));
+  const unavailable=setup(false,false,true,false,'unavailable');await unavailable.ids.startFriendGame.click();
+  assert(!unavailable.ids.inviteBox.classList.contains('hidden'));assert.equal(unavailable.calls.rpc.length,0);
   const cancelled = setup(); await cancelled.ids.startFriendGame.click();
+  cancelled.ids.backGameMode.click();
+  assert(!cancelled.ids.gameModeChooser.classList.contains('hidden'));
   cancelled.ids.playComputerMode.click();
   assert.equal(cancelled.ctx.pendingNewGame, null);
   assert(cancelled.home.contains(cancelled.ids.inviteBox));
@@ -133,5 +154,6 @@ function setup(fail = false, direct = false, confirm = true, loseRules = false) 
   await skipped.run('recentItems.children[0].click()');
   assert.match(skipped.calls.confirmations[0], /Regular game/);
   assert.equal(skipped.calls.rpc.length, 0);
-  console.log('PASS: inline invite, rule preservation, copy/share persistence, Done, reopen, computer switch, close, existing invites, and preparation failure.');
+  console.log('PASS: two-step chooser, prior opponents below Invite a Friend, one-tap share/copy with cancellation fallback, inline invite, rule preservation, copy/share persistence, Done, reopen, computer switch, close, existing invites, and preparation failure.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
+

@@ -62,6 +62,7 @@ workflows:
           node ../scripts/verify-regressions.cjs www
           node ../scripts/verify-audio-fallback.cjs www/scrobble-haptics.js
           node ../scripts/verify-friend-invite.cjs www
+          node ../scripts/verify-sponsor-roster.cjs www
           node ../scripts/verify-haptics.cjs www/scrobble-haptics.js
           node ../scripts/verify-splash-feedback.cjs www/scrobble-haptics.js www/styles-v2930.css
           node ../scripts/verify-score-feedback.cjs www/game-engine-v3140.js
@@ -96,8 +97,9 @@ workflows:
           grep -q 'signInAccount.onclick' ios/App/App/public/app-v3140.js || { echo "ERROR: sign-in handler not copied"; exit 1; }
           grep -q 'id="playComputerMode"' ios/App/App/public/index.html || { echo "ERROR: progressive computer chooser missing"; exit 1; }
           grep -q 'id="startFriendGame"' ios/App/App/public/index.html || { echo "ERROR: Create Game action missing"; exit 1; }
+          node ../scripts/verify-sponsor-roster.cjs ios/App/App/public
           ! grep -q 'OR PLAY THE COMPUTER' ios/App/App/public/index.html || { echo "ERROR: legacy New Game layout survived"; exit 1; }
-          grep -q "startFriendGame.onclick=()=>createGame()" ios/App/App/public/app-v3140.js || { echo "ERROR: friend creation handler changed"; exit 1; }
+          grep -q "startFriendGame.onclick=beginFriendInvite" ios/App/App/public/app-v3140.js || { echo "ERROR: friend creation handler changed"; exit 1; }
           python3 - <<'PY'
           from pathlib import Path
           app = Path('ios/App/App/public/app-v3140.js').read_text()
@@ -183,7 +185,7 @@ workflows:
 
           # App Store Connect requires the marketing version to be greater than
           # the previous submitted version; each CI run has a unique build number.
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.69" ios/App/App/Info.plist || \
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.70" ios/App/App/Info.plist || \
             /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 1.0.69" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD_NUMBER}" ios/App/App/Info.plist || \
             /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string ${BUILD_NUMBER}" ios/App/App/Info.plist
@@ -306,4 +308,5 @@ workflows:
     artifacts:
       - Yay-Everybody-Android.aab
       - android-build/scrobble-mobile/android/bundle-verification.txt
+
 

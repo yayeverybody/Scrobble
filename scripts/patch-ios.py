@@ -295,7 +295,7 @@ share_bridge = '''
           return await NativeShare.share(payload);
         }catch(err){
           const message=String(err?.message||err||'');
-          if(/cancel/i.test(message)) return;
+          if(/cancel/i.test(message)) throw new DOMException('Sharing cancelled','AbortError');
           if(webShare) return webShare(data);
           throw err;
         }
@@ -402,8 +402,10 @@ old_game='''    <button id="playFriendMode" class="modePrimary" type="button">PL
       <button type="button" data-cpu-difficulty="medium"><strong>MEDIUM</strong><span>Competitive opponent</span></button>
       <button type="button" data-cpu-difficulty="hard"><strong>HARD</strong><span>Best move it can find</span></button>
     </div>'''
-new_game='''    <div class="modeChooser">
+new_game='''    <button id="backGameMode" class="gameModeBack hidden" type="button" aria-label="Back to game choices">‹ Back</button>
+    <div id="gameModeChooser" class="modeChooser">
       <button id="playFriendMode" class="modeChoice" type="button">PLAY A FRIEND</button>
+      <div class="modeChoiceOr">OR</div>
       <button id="playComputerMode" class="modeChoice" type="button">PLAY THE COMPUTER</button>
     </div>
     <div id="sharedWeirdBox" class="weirdBox hidden">
@@ -421,13 +423,14 @@ new_game='''    <div class="modeChooser">
 if old_game not in text: raise SystemExit('Stable New Game source block not found')
 text=text.replace(old_game,new_game,1)
 text=text.replace('<h2>Invite a player</h2>', '<h2>Invite a friend</h2>', 1)
-flow_style='''<style id="scrobble-clean-game-flow">#gameModeBox .modeChooser{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}#gameModeBox .modeChoice{min-height:58px;border:2px solid #f2bd45;border-radius:14px;background:#0b4c7c;color:#fff;font-weight:900;padding:9px}#gameModeBox .modeChoice.active{background:#f2bd45;color:#173044}#gameModeBox .modePanel.hidden,#gameModeBox #sharedWeirdBox.hidden{display:none!important}#gameModeBox .weirdChoice strong{font-size:21px!important;line-height:1.25!important;color:#ffd15b!important;display:block;font-weight:900!important}#gameModeBox .weirdChoice small{font-size:17px!important;line-height:1.45!important;letter-spacing:0!important;display:block;margin-top:5px;color:#d8e9f9!important}#gameModeBox .friendStart{width:100%;min-height:54px;margin:8px 0 12px;border:0;border-radius:14px;background:#f2bd45;color:#173044;font-weight:900}#gameModeBox .gameModeCard{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto}#gameModeBox #startFriendGame.hidden{display:none!important}#friendModePanel #inviteBox{position:static;inset:auto;z-index:auto;background:transparent;display:block;padding:0}#friendModePanel #inviteBox.hidden{display:none!important}#friendModePanel #inviteBox .inviteCard{width:100%;box-sizing:border-box;background:transparent;border-radius:0;padding:12px 0 0}#friendModePanel #inviteBox h2{font-size:22px}#friendModePanel #inviteBox p{color:#e5f3ff!important;font-size:14px;line-height:1.45}#friendModePanel #inviteLink{color:#173044!important;background:#f3f5f6!important;font-size:12px;overflow-wrap:anywhere}#friendModePanel #inviteBox button{min-height:48px}#inviteBox #copyInvite{background:#0878be!important;color:#fff!important}#inviteBox #shareInvite{background:#f2bd45!important;color:#173044!important}</style>'''
+flow_style='''<style id="scrobble-clean-game-flow">#gameModeBox .modeChooser{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}#gameModeBox #gameModeChooser.hidden,#gameModeBox #backGameMode.hidden{display:none!important}#gameModeBox .modeChoiceOr{text-align:center;color:#e5f3ff;font-size:13px;font-weight:800}#gameModeBox .gameModeBack{background:transparent;color:#e5f3ff;border:0;padding:6px 4px;font-weight:800;min-height:36px;margin:0 0 4px}#friendModePanel:has(#inviteBox:not(.hidden)) #scrobbleRecentOpponents{display:none!important}#gameModeBox .modeChoice{min-height:58px;border:2px solid #f2bd45;border-radius:14px;background:#0b4c7c;color:#fff;font-weight:900;padding:9px}#gameModeBox .modeChoice.active{background:#f2bd45;color:#173044}#gameModeBox .modePanel.hidden,#gameModeBox #sharedWeirdBox.hidden{display:none!important}#gameModeBox .weirdChoice strong{font-size:21px!important;line-height:1.25!important;color:#ffd15b!important;display:block;font-weight:900!important}#gameModeBox .weirdChoice small{font-size:17px!important;line-height:1.45!important;letter-spacing:0!important;display:block;margin-top:5px;color:#d8e9f9!important}#gameModeBox .friendStart{width:100%;min-height:54px;margin:8px 0 12px;border:0;border-radius:14px;background:#f2bd45;color:#173044;font-weight:900}#gameModeBox .gameModeCard{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto}#gameModeBox #startFriendGame.hidden{display:none!important}#friendModePanel #inviteBox{position:static;inset:auto;z-index:auto;background:transparent;display:block;padding:0}#friendModePanel #inviteBox.hidden{display:none!important}#friendModePanel #inviteBox .inviteCard{width:100%;box-sizing:border-box;background:transparent;border-radius:0;padding:12px 0 0}#friendModePanel #inviteBox h2{font-size:22px}#friendModePanel #inviteBox p{color:#e5f3ff!important;font-size:14px;line-height:1.45}#friendModePanel #inviteLink{color:#173044!important;background:#f3f5f6!important;font-size:12px;overflow-wrap:anywhere}#friendModePanel #inviteBox button{min-height:48px}#inviteBox #copyInvite{background:#0878be!important;color:#fff!important}#inviteBox #shareInvite{background:#f2bd45!important;color:#173044!important}</style>'''
 text=text.replace('</head>',flow_style+'</head>',1); index.write_text(text)
 
 app=Path('www/app-v3140.js'); js=app.read_text()
 old_handlers="  document.getElementById('newGameDash').onclick=()=>gameModeBox.classList.remove('hidden');\n  closeGameMode.onclick=()=>gameModeBox.classList.add('hidden');\n  gameModeBox.addEventListener('click',e=>{if(e.target===gameModeBox)gameModeBox.classList.add('hidden')});\n  playFriendMode.onclick=()=>{gameModeBox.classList.add('hidden');createGame()};\n  gameModeBox.querySelectorAll('[data-cpu-difficulty]').forEach(btn=>btn.onclick=()=>createComputerGame(btn.dataset.cpuDifficulty));"
 new_handlers="""  const playComputerMode=document.getElementById('playComputerMode'),friendModePanel=document.getElementById('friendModePanel'),computerModePanel=document.getElementById('computerModePanel'),startFriendGame=document.getElementById('startFriendGame'),sharedWeirdBox=document.getElementById('sharedWeirdBox');
   const inviteHome=inviteBox.parentNode;
+  const gameModeChooser=document.getElementById('gameModeChooser'),backGameMode=document.getElementById('backGameMode');
   function resetFriendInvite(){
     inviteBox.classList.add('hidden');
     inviteHome.appendChild(inviteBox);
@@ -436,6 +439,8 @@ new_handlers="""  const playComputerMode=document.getElementById('playComputerMo
   }
   function setGameMode(mode){
     const friend=mode==='friend';
+    gameModeChooser.classList.add('hidden');
+    backGameMode.classList.remove('hidden');
     if(!friend && friendModePanel.contains(inviteBox))resetFriendInvite();
     const inviting=friend && friendModePanel.contains(inviteBox);
     friendModePanel.classList.toggle('hidden',!friend);
@@ -447,6 +452,8 @@ new_handlers="""  const playComputerMode=document.getElementById('playComputerMo
   }
   function openGameMode(){
     resetFriendInvite();
+    gameModeChooser.classList.remove('hidden');
+    backGameMode.classList.add('hidden');
     friendModePanel.classList.add('hidden');
     computerModePanel.classList.add('hidden');
     sharedWeirdBox.classList.add('hidden');
@@ -462,6 +469,7 @@ new_handlers="""  const playComputerMode=document.getElementById('playComputerMo
   }
   document.getElementById('newGameDash').onclick=openGameMode;
   closeGameMode.onclick=closeGameModeScreen;
+  backGameMode.onclick=openGameMode;
   gameModeBox.addEventListener('click',e=>{if(e.target===gameModeBox)closeGameModeScreen()});
   playFriendMode.onclick=()=>setGameMode('friend');
   playComputerMode.onclick=()=>setGameMode('computer');
@@ -563,3 +571,4 @@ index.write_text(text.replace('<head>', '<head>'+splash_gate, 1))
 
 # Repair startup and cancel stale asynchronous CPU work in the packaged source.
 exec(compile(Path(__file__).with_name('patch-regressions.py').read_text(), 'patch-regressions.py', 'exec'))
+
