@@ -85,3 +85,5 @@ All three are bundled offline and use the existing nonrepeating sponsor rotation
 December 21: `prescription-cheese.jpg` is the final approved portrait artwork with the checkbox “Available in Melty”, converted to JPEG for offline bundling. Sponsor 32.
 
 December 23: `naked-workspaces.jpg` is the final approved portrait artwork with the underlined “Holding You Back” and the benefit “More Naked Chicks”, converted to JPEG for offline bundling. Sponsor 33.
+
+December 23: `junior-coroner.jpg` is the approved vintage Home Autopsy Kit portrait, featuring the flattened plastic doll head and the slogan “Find out what went wrong!” Converted to JPEG for offline bundling. Sponsor 34.

@@ -43,3 +43,5 @@ Based on iOS 1.0.69 (252), commit 69f67ba. The New Game chooser now stacks Play 
 
 
 December 23: Naked Workspaces joins the offline sponsor rotation as sponsor 33, using the final approved portrait artwork. No gameplay or release-version change.
+
+December 23: Junior Coroner Home Autopsy Kit joins the offline sponsor rotation as sponsor 34, using the approved flattened-head artwork. No gameplay or release-version change.

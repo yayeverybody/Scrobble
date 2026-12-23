@@ -37,6 +37,7 @@
     ,{id:'benny-and-the-jets', title:'Benny and the Jets', tagline:'', footer:'', alt:'Ben Franklin plays quarterback for the New York Jets in a movie poster announcing a July 4th release.'}
     ,{id:'prescription-cheese', title:'Prescription Cheese', tagline:'Clinically Dosed Cheese Therapy', footer:'', alt:'Fictional pharmaceutical-style ad with a doctor, prescription cheese bottle, grilled cheese, and the checkbox Available in Melty.'}
     ,{id:'naked-workspaces', title:'Naked Workspaces', tagline:'Business Casual is Holding You Back.', footer:'Lower Stress • Higher Creativity • Greater Productivity • More Naked Chicks', alt:'A bright clothing-optional coworking office with adult coworkers discreetly obscured by laptops, plants and desks. Book a tour today.'}
+    ,{id:'junior-coroner', title:'Junior Coroner Home Autopsy Kit', tagline:'Find out what went wrong!', footer:'$4.98 • Ages 6 and up', alt:'Vintage toy advertisement showing two delighted kids inspecting a plastic anatomical doll with colorful removable organs and a comically flattened toy head.'}
   ];
   const lastAdKey = 'scrobble-last-fictional-sponsor';
   let lastAd;
