@@ -7,14 +7,15 @@ const ctx={window,Math:math,localStorage:{getItem:()=>last,setItem:(_,v)=>last=v
 vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(www,'mirrors-ad.js'),'utf8'),ctx);
 const seen=new Set();let previous='';
 for(let i=0;i<160;i++){
- math.random=()=>i%2?(Math.floor(i/2)%31+.5)/31:0;
+ math.random=()=>i%2?(Math.floor(i/2)%32+.5)/32:0;
  window.ScrobbleFakeAd.show();const current=ids.mirrorsAd.dataset.sponsor;
  assert.notEqual(current,previous);seen.add(current);previous=current;
  assert.equal(last,current);
  assert.equal(ids.fakeAdArtwork.src,'fake-ads/'+current+'.jpg');
  const art=fs.readFileSync(path.join(www,ids.fakeAdArtwork.src));assert(art.length>10000);assert.equal(art.readUInt16BE(0),0xffd8);
  if(current==='prescription-cheese'){assert.equal(ids.mirrorsAdTitle.textContent,'Prescription Cheese');assert.match(ids.fakeAdArtwork.alt,/Available in Melty/)}
+ if(current==='naked-workspaces'){assert.equal(ids.mirrorsAdTitle.textContent,'Naked Workspaces');assert.match(ids.mirrorsAd.footer.textContent,/More Naked Chicks/)}
  window.ScrobbleFakeAd.reset();
 }
-assert.equal(seen.size,32);assert(seen.has('prescription-cheese'));
-console.log('PASS: all 32 offline sponsor JPEGs rotate with no consecutive repeats, including Prescription Cheese.');
+assert.equal(seen.size,33);assert(seen.has('prescription-cheese'));assert(seen.has('naked-workspaces'));
+console.log('PASS: all 33 offline sponsor JPEGs rotate with no consecutive repeats, including Prescription Cheese and Naked Workspaces.');

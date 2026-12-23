@@ -36,6 +36,7 @@
     ,{id:'rolling-green', title:'Rolling Green Fenceless Tennis Courts', tagline:'', footer:'', alt:'A tennis player watches a yellow ball far below a fenceless hilltop court.'}
     ,{id:'benny-and-the-jets', title:'Benny and the Jets', tagline:'', footer:'', alt:'Ben Franklin plays quarterback for the New York Jets in a movie poster announcing a July 4th release.'}
     ,{id:'prescription-cheese', title:'Prescription Cheese', tagline:'Clinically Dosed Cheese Therapy', footer:'', alt:'Fictional pharmaceutical-style ad with a doctor, prescription cheese bottle, grilled cheese, and the checkbox Available in Melty.'}
+    ,{id:'naked-workspaces', title:'Naked Workspaces', tagline:'Business Casual is Holding You Back.', footer:'Lower Stress • Higher Creativity • Greater Productivity • More Naked Chicks', alt:'A bright clothing-optional coworking office with adult coworkers discreetly obscured by laptops, plants and desks. Book a tour today.'}
   ];
   const lastAdKey = 'scrobble-last-fictional-sponsor';
   let lastAd;
